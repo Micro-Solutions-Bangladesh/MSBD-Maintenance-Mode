@@ -1,0 +1,101 @@
+# Copyright (C) 2026 Shah Alom
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: MSBD Maintenance Mode 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/msbd-maintenance-mode\n"
+"POT-Creation-Date: 2026-06-20 00:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: ChatGPT\n"
+"X-Domain: msbd-maintenance-mode\n"
+
+#: msbd-maintenance-mode.php:94
+msgid "Unserializing instances of this class is not allowed."
+msgstr ""
+
+#: includes/class-admin.php:61 includes/class-admin.php:82 includes/class-admin.php:368
+msgid "MSBD Maintenance Mode"
+msgstr ""
+
+#: includes/class-admin.php:62 includes/class-admin.php:83
+msgid "MSBD Maintenance"
+msgstr ""
+
+#: includes/class-admin.php:237 includes/class-admin.php:416
+msgid "Select Logo"
+msgstr ""
+
+#: includes/class-admin.php:238
+msgid "Use this logo"
+msgstr ""
+
+#: includes/class-admin.php:239 includes/class-admin.php:411
+msgid "No logo selected."
+msgstr ""
+
+#: includes/class-admin.php:252
+msgid "You do not have permission to manage these settings."
+msgstr ""
+
+#: includes/class-admin.php:308
+msgid "Settings"
+msgstr ""
+
+#: includes/class-admin.php:313
+msgid "Preview Site"
+msgstr ""
+
+#: includes/class-admin.php:341
+msgid "Settings saved."
+msgstr ""
+
+#: includes/class-admin.php:356
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: includes/class-admin.php:373
+msgid "These are network-level default settings. Subsite administrators can override them from their own subsite settings page."
+msgstr ""
+
+#: includes/class-admin.php:375
+msgid "These settings apply only to this subsite. After this subsite saves its own settings, they override the network defaults."
+msgstr ""
+
+#: includes/class-admin.php:390
+msgid "Maintenance Logo"
+msgstr ""
+
+#: includes/class-admin.php:420
+msgid "Remove Media Logo"
+msgstr ""
+
+#: includes/class-admin.php:424
+msgid "Select a logo from the Media Library. The direct logo URL below will override this media logo when filled."
+msgstr ""
+
+#: includes/class-admin.php:430
+msgid "Logo URL"
+msgstr ""
+
+#: includes/class-admin.php:442
+msgid "Optional. Paste an internal or external HTTPS/HTTP image URL. When this field is filled, it will be used instead of the selected Media Library logo."
+msgstr ""
+
+#: includes/class-admin.php:474
+msgid "MSBD Maintenance Mode template file is missing. Please add tpl/main.php inside the plugin folder or msbd-maintenance-mode/main.php inside the active theme."
+msgstr ""
+
+#: tpl/main.php:29 tpl/main.php:105
+msgid "Maintenance Mode"
+msgstr ""
+
+#: tpl/main.php:106
+msgid "We are working on something better."
+msgstr ""
+
+#: tpl/main.php:108
+msgid "This website is temporarily unavailable while we make improvements. Please check back soon."
+msgstr ""
+
