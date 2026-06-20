@@ -17,8 +17,8 @@ if ( ! headers_sent() ) {
 	header( 'Retry-After: 3600' );
 }
 
-$site_name = get_bloginfo( 'name' );
-$logo_url  = MSBDMM_Helper::get_logo_url( 'medium' );
+$msbdmm_site_name = get_bloginfo( 'name' );
+$msbdmm_logo_url  = MSBDMM_Helper::get_logo_url( 'medium' );
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
@@ -26,7 +26,7 @@ $logo_url  = MSBDMM_Helper::get_logo_url( 'medium' );
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="robots" content="noindex, nofollow">
-	<title><?php echo esc_html( $site_name ); ?> - <?php esc_html_e( 'Maintenance Mode', 'msbd-maintenance-mode' ); ?></title>
+	<title><?php echo esc_html( $msbdmm_site_name ); ?> - <?php esc_html_e( 'Maintenance Mode', 'msbd-maintenance-mode' ); ?></title>
 	<?php wp_head(); ?>
 	<style>
 		body {
@@ -99,8 +99,8 @@ $logo_url  = MSBDMM_Helper::get_logo_url( 'medium' );
 <body <?php body_class( 'msbdmm-page' ); ?>>
 	<?php wp_body_open(); ?>
 	<main class="msbdmm-card" role="main">
-		<?php if ( $logo_url ) : ?>
-			<img class="msbdmm-logo" src="<?php echo esc_url( $logo_url ); ?>" alt="<?php echo esc_attr( $site_name ); ?>" />
+		<?php if ( $msbdmm_logo_url ) : ?>
+			<img class="msbdmm-logo" src="<?php echo esc_url( $msbdmm_logo_url ); ?>" alt="<?php echo esc_attr( $msbdmm_site_name ); ?>" />
 		<?php endif; ?>
 		<span class="msbdmm-badge"><?php esc_html_e( 'Maintenance Mode', 'msbd-maintenance-mode' ); ?></span>
 		<h1 class="msbdmm-title"><?php esc_html_e( 'We are working on something better.', 'msbd-maintenance-mode' ); ?></h1>
@@ -108,7 +108,7 @@ $logo_url  = MSBDMM_Helper::get_logo_url( 'medium' );
 			<?php esc_html_e( 'This website is temporarily unavailable while we make improvements. Please check back soon.', 'msbd-maintenance-mode' ); ?>
 		</p>
 		<div class="msbdmm-footer">
-			<?php echo esc_html( $site_name ); ?>
+			<?php echo esc_html( $msbdmm_site_name ); ?>
 		</div>
 	</main>
 	<?php wp_footer(); ?>

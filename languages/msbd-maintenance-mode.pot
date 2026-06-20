@@ -11,7 +11,7 @@ msgstr ""
 "X-Generator: ChatGPT\n"
 "X-Domain: msbd-maintenance-mode\n"
 
-#: msbd-maintenance-mode.php:94
+#: msbd-maintenance-mode.php:93
 msgid "Unserializing instances of this class is not allowed."
 msgstr ""
 

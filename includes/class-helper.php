@@ -311,10 +311,6 @@ final class MSBDMM_Helper {
 			return true;
 		}
 
-		if ( function_exists( 'wp_is_serving_rest_request' ) && wp_is_serving_rest_request() ) {
-			return true;
-		}
-
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			return true;
 		}

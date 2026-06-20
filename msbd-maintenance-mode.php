@@ -3,7 +3,7 @@
  * Plugin Name: MSBD Maintenance Mode
  * Plugin URI: https://github.com/Micro-Solutions-Bangladesh/MSBD-Maintenance-Mode
  * Description: Displays a maintenance template to visitors and non-admin logged-in users while allowing administrators and network administrators to browse normally.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 5.8
  * Requires PHP: 7.4
  * Author: Shah Alom
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'MSBDMM_VERSION' ) ) {
-	define( 'MSBDMM_VERSION', '1.0.0' );
+	define( 'MSBDMM_VERSION', '1.0.1' );
 }
 
 if ( ! defined( 'MSBDMM_FILE' ) ) {
@@ -72,7 +72,6 @@ final class MSBDMM_Plugin {
 	 * Constructor.
 	 */
 	private function __construct() {
-		add_action( 'plugins_loaded', array( $this, 'load_textdomain' ) );
 		add_filter( 'template_include', array( $this, 'maybe_load_maintenance_template' ), PHP_INT_MAX );
 
 		new MSBDMM_Admin();
@@ -92,19 +91,6 @@ final class MSBDMM_Plugin {
 	 */
 	public function __wakeup() {
 		_doing_it_wrong( __METHOD__, esc_html__( 'Unserializing instances of this class is not allowed.', 'msbd-maintenance-mode' ), esc_html( MSBDMM_VERSION ) );
-	}
-
-	/**
-	 * Load plugin textdomain.
-	 *
-	 * @return void
-	 */
-	public function load_textdomain() {
-		load_plugin_textdomain(
-			'msbd-maintenance-mode',
-			false,
-			dirname( MSBDMM_BASENAME ) . '/languages'
-		);
 	}
 
 	/**
