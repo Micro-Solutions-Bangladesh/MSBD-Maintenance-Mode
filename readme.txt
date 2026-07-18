@@ -1,10 +1,10 @@
 === MSBD Maintenance Mode ===
 Contributors: shahalom, microsolutions
-Tags: maintenance mode, under construction, coming soon, multisite, admin only
+Tags: maintenance mode, under construction, coming soon, msbd
 Requires at least: 5.8
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.1
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,9 @@ Administrators can continue browsing the real website normally while maintenance
 * Allows network administrators and super admins to bypass maintenance mode on WordPress multisite.
 * Supports a Media Library logo.
 * Supports a direct HTTP/HTTPS logo URL.
-* Uses a clean template override path for theme developers.
+* Provides required maintenance badge and title fields plus an optional message field.
+* Allows only `<strong>`, `<i>`, `<em>`, and `<br>` formatting in the maintenance message.
+* Uses clean template and stylesheet override paths for theme developers.
 * Excludes admin, login, AJAX, cron, REST API, WP-CLI, and Customizer preview requests.
 * Includes WordPress nonce verification and capability checks for settings forms.
 * Sanitizes saved settings and escapes template/admin output.
@@ -51,9 +53,10 @@ The plugin does not replace these request types:
 
 = Template customization =
 
-Theme developers can override the public maintenance page without editing the plugin by adding this file to the active theme or child theme:
+Theme developers can override the public maintenance page without editing the plugin by adding either or both files to the active theme or child theme:
 
 `msbd-maintenance-mode/main.php`
+`msbd-maintenance-mode/style.css`
 
 Template lookup priority is:
 
@@ -61,7 +64,13 @@ Template lookup priority is:
 2. Parent theme: `msbd-maintenance-mode/main.php`
 3. Plugin fallback: `wp-content/plugins/msbd-maintenance-mode/tpl/main.php`
 
-The default plugin template sends a `503 Service Unavailable` response, adds no-cache headers, and outputs a noindex meta tag.
+Stylesheet lookup priority is:
+
+1. Child theme: `msbd-maintenance-mode/style.css`
+2. Parent theme: `msbd-maintenance-mode/style.css`
+3. Plugin fallback: `wp-content/plugins/msbd-maintenance-mode/assets/css/maintenance.css`
+
+The selected stylesheet is loaded with `wp_enqueue_style()`. The default plugin template sends a `503 Service Unavailable` response, adds no-cache headers, and outputs a noindex meta tag.
 
 = Privacy =
 
@@ -76,8 +85,9 @@ If an administrator enters an external logo URL, visitors' browsers may request 
 3. For single-site WordPress, go to the top-level MSBD Maintenance admin menu.
 4. For multisite network defaults, go to Network Admin > MSBD Maintenance.
 5. For multisite subsite settings, go to the subsite dashboard, then the top-level MSBD Maintenance menu.
-6. Select a Media Library logo or paste a direct HTTP/HTTPS logo URL if you want to display a logo.
-7. Visit the frontend as a logged-out visitor or lower-role user to view the maintenance template.
+6. Customize the required maintenance badge and title, and optionally customize or clear the message.
+7. Select a Media Library logo or paste a direct HTTP/HTTPS logo URL if you want to display a logo.
+8. Visit the frontend as a logged-out visitor or lower-role user to view the maintenance template.
 
 == Frequently Asked Questions ==
 
@@ -101,6 +111,10 @@ Yes. A subsite admin can save subsite-specific settings from the top-level MSBD 
 
 The direct Logo URL is displayed first. If the Logo URL field is empty, the Media Library logo is used.
 
+= Which HTML tags can I use in the maintenance message? =
+
+The message accepts `<strong>`, `<i>`, `<em>`, and `<br>` tags. Attributes and all other HTML tags are removed when the settings are saved.
+
 = Can I use an external image URL for the logo? =
 
 Yes. The Logo URL field accepts internal or external HTTP/HTTPS image URLs.
@@ -111,7 +125,7 @@ No. Admin, login, AJAX, cron, REST API, WP-CLI, and Customizer preview requests 
 
 = Can I customize the maintenance page design? =
 
-Yes. Add `msbd-maintenance-mode/main.php` to your active theme or child theme. The theme template overrides the plugin's default `tpl/main.php` file.
+Yes. Add `msbd-maintenance-mode/main.php` to override the template and/or `msbd-maintenance-mode/style.css` to override the stylesheet in your active theme or child theme.
 
 = Does the plugin use external services? =
 
@@ -119,11 +133,28 @@ No. The plugin does not connect to external services. If you paste an external l
 
 == Screenshots ==
 
-1. Default maintenance mode template.
-2. Settings page with Media Library logo selector and direct logo URL field.
+1. Default maintenance mode page.
+2. Maintenance mode page featuring the site logo, custom title and message.
 3. Multisite subsite settings page.
 
 == Changelog ==
+
+= 1.0.3 =
+* Added configurable badge, title, and message fields.
+* Required non-empty badge and title values while allowing an empty message.
+* Allowed only `<strong>`, `<i>`, `<em>`, and `<br>` formatting in the maintenance message.
+* Added field-specific sanitization for site and network settings.
+* Added a theme stylesheet override at `msbd-maintenance-mode/style.css`.
+
+= 1.0.2 =
+* Moved the default maintenance template CSS to an enqueued stylesheet.
+* Loaded the maintenance stylesheet only for the plugin fallback template.
+* Moved settings-page CSS and JavaScript into conditionally enqueued static assets.
+
+= 1.0.1 =
+* Removed the unnecessary manual text-domain loading call for WordPress.org-hosted translations.
+* Prefixed maintenance-template variables to follow WordPress plugin coding standards.
+* Replaced a WordPress 6.5-only REST request helper with compatibility logic for WordPress 5.8 and later.
 
 = 1.0.0 =
 * Initial release.
@@ -140,6 +171,12 @@ No. The plugin does not connect to external services. If you paste an external l
 * Added nonce verification, capability checks, sanitization, and escaping for repository readiness.
 
 == Upgrade Notice ==
+
+= 1.0.3 =
+Adds configurable maintenance-page content, required badge/title values, restricted safe HTML formatting, and a theme stylesheet override.
+
+= 1.0.2 =
+Uses the WordPress enqueue system for the default maintenance template stylesheet.
 
 = 1.0.0 =
 Initial release.

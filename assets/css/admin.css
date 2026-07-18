@@ -1,0 +1,11 @@
+.msbdmm-logo-preview {
+	margin-bottom: 12px;
+}
+
+.msbdmm-logo-preview-image {
+	background: #ffffff;
+	border: 1px solid #dcdcde;
+	height: auto;
+	max-width: 220px;
+	padding: 8px;
+}

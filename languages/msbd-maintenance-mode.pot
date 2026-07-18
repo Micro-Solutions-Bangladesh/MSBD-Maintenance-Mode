@@ -2,20 +2,16 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MSBD Maintenance Mode 1.0.0\n"
+"Project-Id-Version: MSBD Maintenance Mode 1.0.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/msbd-maintenance-mode\n"
-"POT-Creation-Date: 2026-06-20 00:00+0000\n"
+"POT-Creation-Date: 2026-07-12 00:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: ChatGPT\n"
+"X-Generator: MSBD Maintenance Mode\n"
 "X-Domain: msbd-maintenance-mode\n"
 
-#: msbd-maintenance-mode.php:93
-msgid "Unserializing instances of this class is not allowed."
-msgstr ""
-
-#: includes/class-admin.php:61 includes/class-admin.php:82 includes/class-admin.php:368
+#: includes/class-admin.php:61 includes/class-admin.php:82 includes/class-admin.php:303
 msgid "MSBD Maintenance Mode"
 msgstr ""
 
@@ -23,79 +19,110 @@ msgstr ""
 msgid "MSBD Maintenance"
 msgstr ""
 
-#: includes/class-admin.php:237 includes/class-admin.php:416
+#: includes/class-admin.php:171 includes/class-admin.php:405
 msgid "Select Logo"
 msgstr ""
 
-#: includes/class-admin.php:238
+#: includes/class-admin.php:172
 msgid "Use this logo"
 msgstr ""
 
-#: includes/class-admin.php:239 includes/class-admin.php:411
+#: includes/class-admin.php:173 includes/class-admin.php:400
 msgid "No logo selected."
 msgstr ""
 
-#: includes/class-admin.php:252
+#: includes/class-admin.php:185
 msgid "You do not have permission to manage these settings."
 msgstr ""
 
-#: includes/class-admin.php:308
+#: includes/class-admin.php:241
 msgid "Settings"
 msgstr ""
 
-#: includes/class-admin.php:313
+#: includes/class-admin.php:246
 msgid "Preview Site"
 msgstr ""
 
-#: includes/class-admin.php:341
+#: includes/class-admin.php:274
 msgid "Settings saved."
 msgstr ""
 
-#: includes/class-admin.php:356
+#: includes/class-admin.php:289
 msgid "You do not have permission to access this page."
 msgstr ""
 
-#: includes/class-admin.php:373
+#: includes/class-admin.php:308
 msgid "These are network-level default settings. Subsite administrators can override them from their own subsite settings page."
 msgstr ""
 
-#: includes/class-admin.php:375
+#: includes/class-admin.php:310
 msgid "These settings apply only to this subsite. After this subsite saves its own settings, they override the network defaults."
 msgstr ""
 
-#: includes/class-admin.php:390
+#: includes/class-admin.php:325
+msgid "Badge Text"
+msgstr ""
+
+#: includes/class-admin.php:337
+msgid "Required. If an empty value is submitted, the default badge text is restored."
+msgstr ""
+
+#: includes/class-admin.php:343
+msgid "Title"
+msgstr ""
+
+#: includes/class-admin.php:355
+msgid "Required. If an empty value is submitted, the default title is restored."
+msgstr ""
+
+#: includes/class-admin.php:361
+msgid "Message"
+msgstr ""
+
+#: includes/class-admin.php:371
+msgid "The supporting maintenance message. Allowed HTML tags:"
+msgstr ""
+
+#: includes/class-admin.php:373
+msgid "Leave empty to hide it."
+msgstr ""
+
+#: includes/class-admin.php:379
 msgid "Maintenance Logo"
 msgstr ""
 
-#: includes/class-admin.php:420
+#: includes/class-admin.php:409
 msgid "Remove Media Logo"
 msgstr ""
 
-#: includes/class-admin.php:424
+#: includes/class-admin.php:413
 msgid "Select a logo from the Media Library. The direct logo URL below will override this media logo when filled."
 msgstr ""
 
-#: includes/class-admin.php:430
+#: includes/class-admin.php:419
 msgid "Logo URL"
 msgstr ""
 
-#: includes/class-admin.php:442
+#: includes/class-admin.php:431
 msgid "Optional. Paste an internal or external HTTPS/HTTP image URL. When this field is filled, it will be used instead of the selected Media Library logo."
 msgstr ""
 
-#: includes/class-admin.php:474
+#: includes/class-admin.php:463
 msgid "MSBD Maintenance Mode template file is missing. Please add tpl/main.php inside the plugin folder or msbd-maintenance-mode/main.php inside the active theme."
 msgstr ""
 
-#: tpl/main.php:29 tpl/main.php:105
+#: includes/class-helper.php:42
 msgid "Maintenance Mode"
 msgstr ""
 
-#: tpl/main.php:106
+#: includes/class-helper.php:43
 msgid "We are working on something better."
 msgstr ""
 
-#: tpl/main.php:108
+#: includes/class-helper.php:44
 msgid "This website is temporarily unavailable while we make improvements. Please check back soon."
 msgstr ""
 
+#: msbd-maintenance-mode.php:94
+msgid "Unserializing instances of this class is not allowed."
+msgstr ""

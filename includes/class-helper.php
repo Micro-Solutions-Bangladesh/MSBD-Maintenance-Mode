@@ -39,8 +39,75 @@ final class MSBDMM_Helper {
 			'logo_id'                  => 0,
 			'logo_url'                 => '',
 			'logo_custom_url'          => '',
+			'badge_text'                => __( 'Maintenance Mode', 'msbd-maintenance-mode' ),
+			'title_text'                => __( 'We are working on something better.', 'msbd-maintenance-mode' ),
+			'message_text'              => __( 'This website is temporarily unavailable while we make improvements. Please check back soon.', 'msbd-maintenance-mode' ),
 			self::SETTINGS_SAVED_KEY   => 0,
 		);
+	}
+
+	/**
+	 * Get the HTML elements allowed in the maintenance message.
+	 *
+	 * Attributes are intentionally disallowed.
+	 *
+	 * @return array<string, array<string, bool>>
+	 */
+	public static function get_message_allowed_html() {
+		return array(
+			'strong' => array(),
+			'i'      => array(),
+			'em'     => array(),
+			'br'     => array(),
+		);
+	}
+
+	/**
+	 * Sanitize a plain-text maintenance content field.
+	 *
+	 * @param mixed $value Raw field value.
+	 * @return string
+	 */
+	public static function sanitize_content_text( $value ) {
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+
+		return sanitize_text_field( (string) $value );
+	}
+
+	/**
+	 * Sanitize a required plain-text content field.
+	 *
+	 * Empty values fall back to the supplied default so required maintenance
+	 * content cannot be hidden through an empty or whitespace-only submission.
+	 *
+	 * @param mixed  $value   Raw field value.
+	 * @param string $default Default field value.
+	 * @return string
+	 */
+	public static function sanitize_required_content_text( $value, $default ) {
+		$sanitized_value = self::sanitize_content_text( $value );
+
+		if ( '' !== $sanitized_value ) {
+			return $sanitized_value;
+		}
+
+		return self::sanitize_content_text( $default );
+	}
+
+	/**
+	 * Sanitize the maintenance message while preserving approved formatting.
+	 *
+	 * @param mixed $value Raw message value.
+	 * @return string
+	 */
+	public static function sanitize_message_text( $value ) {
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+
+		return trim( wp_kses( (string) $value, self::get_message_allowed_html() ) );
 	}
 
 	/**
@@ -69,10 +136,21 @@ final class MSBDMM_Helper {
 	public static function sanitize_settings( $settings ) {
 		$settings = is_array( $settings ) ? $settings : array();
 
+		$defaults = self::get_default_settings();
+
 		return array(
 			'logo_id'                  => isset( $settings['logo_id'] ) ? absint( $settings['logo_id'] ) : 0,
 			'logo_url'                 => isset( $settings['logo_url'] ) ? self::sanitize_logo_url( $settings['logo_url'] ) : '',
 			'logo_custom_url'          => isset( $settings['logo_custom_url'] ) ? self::sanitize_logo_url( $settings['logo_custom_url'] ) : '',
+			'badge_text'                => self::sanitize_required_content_text(
+				array_key_exists( 'badge_text', $settings ) ? $settings['badge_text'] : '',
+				$defaults['badge_text']
+			),
+			'title_text'                => self::sanitize_required_content_text(
+				array_key_exists( 'title_text', $settings ) ? $settings['title_text'] : '',
+				$defaults['title_text']
+			),
+			'message_text'              => array_key_exists( 'message_text', $settings ) ? self::sanitize_message_text( $settings['message_text'] ) : $defaults['message_text'],
 			self::SETTINGS_SAVED_KEY   => 1,
 		);
 	}
@@ -85,12 +163,16 @@ final class MSBDMM_Helper {
 	 */
 	public static function normalize_stored_settings( $settings ) {
 		$settings   = is_array( $settings ) ? $settings : array();
-		$normalized = wp_parse_args( $settings, self::get_default_settings() );
+		$defaults   = self::get_default_settings();
+		$normalized = wp_parse_args( $settings, $defaults );
 
 		return array(
 			'logo_id'                  => absint( $normalized['logo_id'] ),
 			'logo_url'                 => self::sanitize_logo_url( $normalized['logo_url'] ),
 			'logo_custom_url'          => self::sanitize_logo_url( $normalized['logo_custom_url'] ),
+			'badge_text'                => self::sanitize_required_content_text( $normalized['badge_text'], $defaults['badge_text'] ),
+			'title_text'                => self::sanitize_required_content_text( $normalized['title_text'], $defaults['title_text'] ),
+			'message_text'              => self::sanitize_message_text( $normalized['message_text'] ),
 			self::SETTINGS_SAVED_KEY   => absint( $normalized[ self::SETTINGS_SAVED_KEY ] ),
 		);
 	}
@@ -113,7 +195,7 @@ final class MSBDMM_Helper {
 			return true;
 		}
 
-		$known_keys = array( 'logo_id', 'logo_url', 'logo_custom_url' );
+		$known_keys = array( 'logo_id', 'logo_url', 'logo_custom_url', 'badge_text', 'title_text', 'message_text' );
 
 		foreach ( $known_keys as $key ) {
 			if ( ! array_key_exists( $key, $settings ) ) {
@@ -126,7 +208,15 @@ final class MSBDMM_Helper {
 				return true;
 			}
 
-			if ( 'logo_id' !== $key && '' !== self::sanitize_logo_url( $value ) ) {
+			if ( in_array( $key, array( 'logo_url', 'logo_custom_url' ), true ) && '' !== self::sanitize_logo_url( $value ) ) {
+				return true;
+			}
+
+			if ( in_array( $key, array( 'badge_text', 'title_text' ), true ) && '' !== self::sanitize_content_text( $value ) ) {
+				return true;
+			}
+
+			if ( 'message_text' === $key && '' !== self::sanitize_message_text( $value ) ) {
 				return true;
 			}
 		}
@@ -278,6 +368,63 @@ final class MSBDMM_Helper {
 		}
 
 		return self::get_plugin_template_path();
+	}
+
+	/**
+	 * Get the theme override stylesheet data, when available.
+	 *
+	 * Theme developers can override the plugin stylesheet by adding this file:
+	 *
+	 * msbd-maintenance-mode/style.css
+	 *
+	 * WordPress checks the child theme first, then the parent theme.
+	 *
+	 * @return array{path: string, url: string}|array{}
+	 */
+	public static function get_theme_stylesheet_data() {
+		$relative_path   = 'msbd-maintenance-mode/style.css';
+		$stylesheet_path = get_theme_file_path( $relative_path );
+
+		if ( ! is_string( $stylesheet_path ) || ! is_readable( $stylesheet_path ) ) {
+			return array();
+		}
+
+		return array(
+			'path' => $stylesheet_path,
+			'url'  => get_theme_file_uri( $relative_path ),
+		);
+	}
+
+	/**
+	 * Get the plugin fallback stylesheet data.
+	 *
+	 * @return array{path: string, url: string}
+	 */
+	public static function get_plugin_stylesheet_data() {
+		return array(
+			'path' => trailingslashit( MSBDMM_PATH ) . 'assets/css/maintenance.css',
+			'url'  => trailingslashit( MSBDMM_URL ) . 'assets/css/maintenance.css',
+		);
+	}
+
+	/**
+	 * Get the maintenance stylesheet data.
+	 *
+	 * Stylesheet override priority:
+	 * 1. Child theme: msbd-maintenance-mode/style.css
+	 * 2. Parent theme: msbd-maintenance-mode/style.css
+	 * 3. Plugin: assets/css/maintenance.css
+	 *
+	 * @return array{path: string, url: string}
+	 */
+	public static function get_maintenance_stylesheet_data() {
+		$theme_stylesheet = self::get_theme_stylesheet_data();
+
+		if ( $theme_stylesheet ) {
+			return $theme_stylesheet;
+		}
+
+		return self::get_plugin_stylesheet_data();
 	}
 
 	/**

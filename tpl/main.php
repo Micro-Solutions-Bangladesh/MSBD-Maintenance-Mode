@@ -2,7 +2,9 @@
 /**
  * Default maintenance template.
  *
- * This file is intentionally simple. Theme developers can override it with msbd-maintenance-mode/main.php in the active theme or child theme.
+ * This file is intentionally simple. Theme developers can override it with
+ * msbd-maintenance-mode/main.php and override its stylesheet with
+ * msbd-maintenance-mode/style.css in the active theme or child theme.
  *
  * @package MSBD_Maintenance_Mode
  */
@@ -17,8 +19,13 @@ if ( ! headers_sent() ) {
 	header( 'Retry-After: 3600' );
 }
 
-$msbdmm_site_name = get_bloginfo( 'name' );
-$msbdmm_logo_url  = MSBDMM_Helper::get_logo_url( 'medium' );
+$msbdmm_site_name      = get_bloginfo( 'name' );
+$msbdmm_settings       = MSBDMM_Helper::get_settings();
+$msbdmm_logo_url       = MSBDMM_Helper::resolve_logo_url( $msbdmm_settings, 'medium' );
+$msbdmm_badge_text     = $msbdmm_settings['badge_text'];
+$msbdmm_title_text     = $msbdmm_settings['title_text'];
+$msbdmm_message_text   = $msbdmm_settings['message_text'];
+$msbdmm_document_title = $msbdmm_site_name . ' - ' . $msbdmm_badge_text;
 ?>
 <!doctype html>
 <html <?php language_attributes(); ?>>
@@ -26,75 +33,8 @@ $msbdmm_logo_url  = MSBDMM_Helper::get_logo_url( 'medium' );
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="robots" content="noindex, nofollow">
-	<title><?php echo esc_html( $msbdmm_site_name ); ?> - <?php esc_html_e( 'Maintenance Mode', 'msbd-maintenance-mode' ); ?></title>
+	<title><?php echo esc_html( $msbdmm_document_title ); ?></title>
 	<?php wp_head(); ?>
-	<style>
-		body {
-			height: 100vh;
-			font-size: 1rem;
-			display: flex;
-			flex-direction: column;
-			justify-content: center;
-			align-items: center;
-		}
-		.msbdmm-page {
-			align-items: center;
-			background: #f6f7fb;
-			box-sizing: border-box;
-			color: #172033;
-			display: flex;
-			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-			justify-content: center;
-			margin: 0;
-			min-height: 100vh;
-			padding: 24px;
-		}
-		.msbdmm-card {
-			background: #ffffff;
-			border: 1px solid #e4e7ef;
-			border-radius: 18px;
-			box-shadow: 0 20px 60px rgba(23, 32, 51, 0.08);
-			max-width: 680px;
-			padding: 44px;
-			text-align: center;
-			width: 100%;
-		}
-		.msbdmm-logo {
-			display: block;
-			margin: 0 auto 24px;
-			max-height: 110px;
-			max-width: 240px;
-			width: auto;
-		}
-		.msbdmm-badge {
-			background: #eef4ff;
-			border-radius: 999px;
-			color: #1e5abf;
-			display: inline-block;
-			font-size: 13px;
-			font-weight: 700;
-			letter-spacing: 0.08em;
-			margin-bottom: 18px;
-			padding: 8px 14px;
-			text-transform: uppercase;
-		}
-		.msbdmm-title {
-			font-size: clamp(32px, 6vw, 52px);
-			line-height: 1.08;
-			margin: 0 0 18px;
-		}
-		.msbdmm-message {
-			color: #526071;
-			font-size: 18px;
-			line-height: 1.7;
-			margin: 0;
-		}
-		.msbdmm-footer {
-			color: #8a94a6;
-			font-size: 14px;
-			margin-top: 28px;
-		}
-	</style>
 </head>
 <body <?php body_class( 'msbdmm-page' ); ?>>
 	<?php wp_body_open(); ?>
@@ -102,11 +42,13 @@ $msbdmm_logo_url  = MSBDMM_Helper::get_logo_url( 'medium' );
 		<?php if ( $msbdmm_logo_url ) : ?>
 			<img class="msbdmm-logo" src="<?php echo esc_url( $msbdmm_logo_url ); ?>" alt="<?php echo esc_attr( $msbdmm_site_name ); ?>" />
 		<?php endif; ?>
-		<span class="msbdmm-badge"><?php esc_html_e( 'Maintenance Mode', 'msbd-maintenance-mode' ); ?></span>
-		<h1 class="msbdmm-title"><?php esc_html_e( 'We are working on something better.', 'msbd-maintenance-mode' ); ?></h1>
-		<p class="msbdmm-message">
-			<?php esc_html_e( 'This website is temporarily unavailable while we make improvements. Please check back soon.', 'msbd-maintenance-mode' ); ?>
-		</p>
+		<span class="msbdmm-badge"><?php echo esc_html( $msbdmm_badge_text ); ?></span>
+		<h1 class="msbdmm-title"><?php echo esc_html( $msbdmm_title_text ); ?></h1>
+		<?php if ( $msbdmm_message_text ) : ?>
+			<p class="msbdmm-message">
+				<?php echo wp_kses( $msbdmm_message_text, MSBDMM_Helper::get_message_allowed_html() ); ?>
+			</p>
+		<?php endif; ?>
 		<div class="msbdmm-footer">
 			<?php echo esc_html( $msbdmm_site_name ); ?>
 		</div>

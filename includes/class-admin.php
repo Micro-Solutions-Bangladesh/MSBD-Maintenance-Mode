@@ -137,7 +137,7 @@ final class MSBDMM_Admin {
 	}
 
 	/**
-	 * Enqueue admin scripts for the settings page.
+	 * Enqueue admin assets for the settings page.
 	 *
 	 * @param string $hook_suffix Current admin page hook suffix.
 	 * @return void
@@ -148,98 +148,31 @@ final class MSBDMM_Admin {
 		}
 
 		wp_enqueue_media();
-		wp_enqueue_script( 'jquery' );
 
-		$script = sprintf(
-			'jQuery(function($) {
-				var frame;
-				var noLogoText = %3$s;
-
-				function getCustomLogoUrl() {
-					return $.trim($(".msbdmm-custom-logo-url").val() || "");
-				}
-
-				function getMediaLogoUrl() {
-					return $.trim($(".msbdmm-logo-url").val() || "");
-				}
-
-				function updateLogoPreview(url) {
-					var $preview = $(".msbdmm-logo-preview").empty();
-
-					if (url) {
-						$("<img />", {
-							src: url,
-							alt: "",
-							css: {
-								"max-width": "220px",
-								height: "auto",
-								border: "1px solid #dcdcde",
-								background: "#fff",
-								padding: "8px"
-							}
-						}).appendTo($preview);
-						return;
-					}
-
-					$("<p />", {
-						class: "description",
-						text: noLogoText
-					}).appendTo($preview);
-				}
-
-				function refreshLogoPreview() {
-					updateLogoPreview(getCustomLogoUrl() || getMediaLogoUrl());
-				}
-
-				$(document).on("click", ".msbdmm-select-logo", function(e) {
-					e.preventDefault();
-
-					if (frame) {
-						frame.open();
-						return;
-					}
-
-					frame = wp.media({
-						title: %1$s,
-						button: {
-							text: %2$s
-						},
-						multiple: false
-					});
-
-					frame.on("select", function() {
-						var attachment = frame.state().get("selection").first().toJSON();
-						var imageUrl = attachment.sizes && attachment.sizes.medium ? attachment.sizes.medium.url : attachment.url;
-
-						$(".msbdmm-logo-id").val(attachment.id);
-						$(".msbdmm-logo-url").val(attachment.url);
-
-						if (!getCustomLogoUrl()) {
-							updateLogoPreview(imageUrl);
-						}
-
-						$(".msbdmm-remove-logo").show();
-					});
-
-					frame.open();
-				});
-
-				$(document).on("click", ".msbdmm-remove-logo", function(e) {
-					e.preventDefault();
-					$(".msbdmm-logo-id").val("0");
-					$(".msbdmm-logo-url").val("");
-					refreshLogoPreview();
-					$(this).hide();
-				});
-
-				$(document).on("input change", ".msbdmm-custom-logo-url", refreshLogoPreview);
-			});',
-			wp_json_encode( __( 'Select Logo', 'msbd-maintenance-mode' ) ),
-			wp_json_encode( __( 'Use this logo', 'msbd-maintenance-mode' ) ),
-			wp_json_encode( __( 'No logo selected.', 'msbd-maintenance-mode' ) )
+		wp_enqueue_style(
+			'msbdmm-admin',
+			MSBDMM_URL . 'assets/css/admin.css',
+			array(),
+			MSBDMM_VERSION
 		);
 
-		wp_add_inline_script( 'jquery', $script );
+		wp_enqueue_script(
+			'msbdmm-admin',
+			MSBDMM_URL . 'assets/js/admin.js',
+			array( 'jquery' ),
+			MSBDMM_VERSION,
+			true
+		);
+
+		wp_localize_script(
+			'msbdmm-admin',
+			'msbdmmAdmin',
+			array(
+				'selectLogoTitle' => __( 'Select Logo', 'msbd-maintenance-mode' ),
+				'useLogoText'     => __( 'Use this logo', 'msbd-maintenance-mode' ),
+				'noLogoText'      => __( 'No logo selected.', 'msbd-maintenance-mode' ),
+			)
+		);
 	}
 
 	/**
@@ -258,7 +191,7 @@ final class MSBDMM_Admin {
 		$option_name = MSBDMM_Helper::OPTION_NAME;
 
 		if ( isset( $_POST[ $option_name ] ) && is_array( $_POST[ $option_name ] ) ) {
-			$settings = MSBDMM_Helper::sanitize_settings( map_deep( wp_unslash( $_POST[ $option_name ] ), 'sanitize_text_field' ) );
+			$settings = MSBDMM_Helper::sanitize_settings( wp_unslash( $_POST[ $option_name ] ) );
 		}
 
 		MSBDMM_Helper::update_network_settings( $settings );
@@ -361,8 +294,10 @@ final class MSBDMM_Admin {
 		$media_logo_url   = esc_url( $settings['logo_url'] );
 		$custom_logo_url  = esc_url( $settings['logo_custom_url'] );
 		$display_logo_url = esc_url( MSBDMM_Helper::resolve_logo_url( $settings, 'medium' ) );
+		$badge_text       = $settings['badge_text'];
+		$title_text       = $settings['title_text'];
+		$message_text     = $settings['message_text'];
 		$action_url       = $is_network_page ? network_admin_url( 'edit.php?action=msbdmm_save_settings' ) : admin_url( 'options.php' );
-		$remove_style     = $media_logo_url ? '' : 'display:none;';
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'MSBD Maintenance Mode', 'msbd-maintenance-mode' ); ?></h1>
@@ -387,6 +322,62 @@ final class MSBDMM_Admin {
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row">
+							<label for="msbdmm-badge-text"><?php esc_html_e( 'Badge Text', 'msbd-maintenance-mode' ); ?></label>
+						</th>
+						<td>
+							<input
+								type="text"
+								id="msbdmm-badge-text"
+								class="regular-text"
+								name="<?php echo esc_attr( MSBDMM_Helper::OPTION_NAME ); ?>[badge_text]"
+								value="<?php echo esc_attr( $badge_text ); ?>"
+								maxlength="100"
+								required
+							/>
+							<p class="description">
+								<?php esc_html_e( 'Required. If an empty value is submitted, the default badge text is restored.', 'msbd-maintenance-mode' ); ?>
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<label for="msbdmm-title-text"><?php esc_html_e( 'Title', 'msbd-maintenance-mode' ); ?></label>
+						</th>
+						<td>
+							<input
+								type="text"
+								id="msbdmm-title-text"
+								class="large-text"
+								name="<?php echo esc_attr( MSBDMM_Helper::OPTION_NAME ); ?>[title_text]"
+								value="<?php echo esc_attr( $title_text ); ?>"
+								maxlength="200"
+								required
+							/>
+							<p class="description">
+								<?php esc_html_e( 'Required. If an empty value is submitted, the default title is restored.', 'msbd-maintenance-mode' ); ?>
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<label for="msbdmm-message-text"><?php esc_html_e( 'Message', 'msbd-maintenance-mode' ); ?></label>
+						</th>
+						<td>
+							<textarea
+								id="msbdmm-message-text"
+								class="large-text"
+								name="<?php echo esc_attr( MSBDMM_Helper::OPTION_NAME ); ?>[message_text]"
+								rows="4"
+							><?php echo esc_textarea( $message_text ); ?></textarea>
+							<p class="description">
+								<?php esc_html_e( 'The supporting maintenance message. Allowed HTML tags:', 'msbd-maintenance-mode' ); ?>
+								<code>&lt;strong&gt;</code>, <code>&lt;i&gt;</code>, <code>&lt;em&gt;</code>, <code>&lt;br&gt;</code>.
+								<?php esc_html_e( 'Leave empty to hide it.', 'msbd-maintenance-mode' ); ?>
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
 							<label for="msbdmm-logo-id"><?php esc_html_e( 'Maintenance Logo', 'msbd-maintenance-mode' ); ?></label>
 						</th>
 						<td>
@@ -404,9 +395,9 @@ final class MSBDMM_Admin {
 								value="<?php echo esc_url( $media_logo_url ); ?>"
 							/>
 
-							<div class="msbdmm-logo-preview" style="margin-bottom:12px;">
+							<div class="msbdmm-logo-preview">
 								<?php if ( $display_logo_url ) : ?>
-									<img src="<?php echo esc_url( $display_logo_url ); ?>" alt="" style="max-width:220px;height:auto;border:1px solid #dcdcde;background:#fff;padding:8px;" />
+									<img class="msbdmm-logo-preview-image" src="<?php echo esc_url( $display_logo_url ); ?>" alt="" />
 								<?php else : ?>
 									<p class="description"><?php esc_html_e( 'No logo selected.', 'msbd-maintenance-mode' ); ?></p>
 								<?php endif; ?>
@@ -416,7 +407,7 @@ final class MSBDMM_Admin {
 								<?php esc_html_e( 'Select Logo', 'msbd-maintenance-mode' ); ?>
 							</button>
 
-							<button type="button" class="button msbdmm-remove-logo" style="<?php echo esc_attr( $remove_style ); ?>">
+							<button type="button" class="button msbdmm-remove-logo"<?php if ( ! $media_logo_url ) : ?> hidden<?php endif; ?>>
 								<?php esc_html_e( 'Remove Media Logo', 'msbd-maintenance-mode' ); ?>
 							</button>
 

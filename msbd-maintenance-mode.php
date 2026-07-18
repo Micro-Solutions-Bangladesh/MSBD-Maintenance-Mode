@@ -2,11 +2,11 @@
 /**
  * Plugin Name: MSBD Maintenance Mode
  * Plugin URI: https://github.com/Micro-Solutions-Bangladesh/MSBD-Maintenance-Mode
- * Description: Displays a maintenance template to visitors and non-admin logged-in users while allowing administrators and network administrators to browse normally.
- * Version: 1.0.1
+ * Description: Displays a configurable maintenance template to visitors and non-admin logged-in users while allowing administrators and network administrators to browse normally.
+ * Version: 1.0.3
  * Requires at least: 5.8
  * Requires PHP: 7.4
- * Author: Shah Alom
+ * Author: Micro Solutions BD
  * Author URI: https://microsolutionsbd.com/
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -21,7 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'MSBDMM_VERSION' ) ) {
-	define( 'MSBDMM_VERSION', '1.0.1' );
+	define( 'MSBDMM_VERSION', '1.0.3' );
 }
 
 if ( ! defined( 'MSBDMM_FILE' ) ) {
@@ -72,6 +72,7 @@ final class MSBDMM_Plugin {
 	 * Constructor.
 	 */
 	private function __construct() {
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_maintenance_assets' ), PHP_INT_MAX );
 		add_filter( 'template_include', array( $this, 'maybe_load_maintenance_template' ), PHP_INT_MAX );
 
 		new MSBDMM_Admin();
@@ -91,6 +92,41 @@ final class MSBDMM_Plugin {
 	 */
 	public function __wakeup() {
 		_doing_it_wrong( __METHOD__, esc_html__( 'Unserializing instances of this class is not allowed.', 'msbd-maintenance-mode' ), esc_html( MSBDMM_VERSION ) );
+	}
+
+	/**
+	 * Enqueue the maintenance template stylesheet.
+	 *
+	 * A child or parent theme can override the plugin stylesheet by providing
+	 * msbd-maintenance-mode/style.css. The plugin stylesheet is used as fallback.
+	 * The late priority ensures the selected maintenance stylesheet is enqueued
+	 * after typical theme styles.
+	 *
+	 * @return void
+	 */
+	public function enqueue_maintenance_assets() {
+		if ( ! MSBDMM_Helper::should_show_maintenance_template() ) {
+			return;
+		}
+
+		$stylesheet = MSBDMM_Helper::get_maintenance_stylesheet_data();
+
+		if (
+			empty( $stylesheet['path'] )
+			|| empty( $stylesheet['url'] )
+			|| ! is_readable( $stylesheet['path'] )
+		) {
+			return;
+		}
+
+		$stylesheet_version = filemtime( $stylesheet['path'] );
+
+		wp_enqueue_style(
+			'msbdmm-maintenance',
+			$stylesheet['url'],
+			array(),
+			false !== $stylesheet_version ? (string) $stylesheet_version : MSBDMM_VERSION
+		);
 	}
 
 	/**

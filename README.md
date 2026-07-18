@@ -13,8 +13,10 @@ MSBD Maintenance Mode is a lightweight WordPress plugin that displays a maintena
 - Allows each multisite subsite admin to save subsite-specific settings.
 - Supports Media Library logo selection.
 - Supports a direct internal or external HTTP/HTTPS Logo URL.
+- Provides settings for the maintenance badge, title, and supporting message.
+- Allows only `<strong>`, `<i>`, `<em>`, and `<br>` formatting in the supporting message.
 - Adds plugin action links to open the settings page quickly.
-- Allows themes to override the public template with `msbd-maintenance-mode/main.php`.
+- Allows themes to override the public template and stylesheet with `msbd-maintenance-mode/main.php` and `msbd-maintenance-mode/style.css`.
 - Excludes admin, login, AJAX, cron, REST API, WP-CLI, and Customizer preview requests.
 - Uses nonce verification, capability checks, sanitization, and output escaping.
 - Includes internationalization support with the `msbd-maintenance-mode` text domain and `/languages` domain path.
@@ -38,6 +40,12 @@ MSBD Maintenance Mode is a lightweight WordPress plugin that displays a maintena
 
 ```txt
 msbd-maintenance-mode/
+├── assets/
+│   ├── css/
+│   │   ├── admin.css
+│   │   └── maintenance.css
+│   └── js/
+│       └── admin.js
 ├── msbd-maintenance-mode.php
 ├── includes/
 │   ├── class-admin.php
@@ -57,7 +65,7 @@ msbd-maintenance-mode/
 1. Download or clone this repository.
 2. Copy the `msbd-maintenance-mode` folder into your WordPress `wp-content/plugins/` directory.
 3. Activate **MSBD Maintenance Mode** from the WordPress Plugins screen.
-4. Configure the plugin:
+4. Configure the maintenance badge, title, message, and optional logo:
    - Single site: **MSBD Maintenance** top-level admin menu
    - Multisite network defaults: **Network Admin > MSBD Maintenance** top-level menu
    - Multisite subsite settings: **Subsite Dashboard > MSBD Maintenance** top-level menu
@@ -70,6 +78,16 @@ On multisite, the plugin supports two settings layers:
 2. **Subsite settings**: saved with `get_option()` / `update_option()` and applied only to the current subsite.
 
 After a subsite saves its own settings, those settings override the network defaults for that subsite.
+
+## Maintenance Content
+
+The settings page provides three editable content fields:
+
+1. Badge text
+2. Main title
+3. Supporting message
+
+Badge text and main title are required. Empty or whitespace-only values are replaced with their translated defaults. The supporting message may be left empty to hide it and accepts only `<strong>`, `<i>`, `<em>`, and `<br>` tags; all attributes and other HTML elements are removed during sanitization.
 
 ## Logo Priority
 
@@ -84,10 +102,11 @@ The direct Logo URL field accepts HTTP/HTTPS URLs only.
 
 ## Template Customization
 
-Theme developers can override the public maintenance page without editing plugin files. Add this file to the active theme or child theme:
+Theme developers can override the public maintenance page without editing plugin files. Add either or both files to the active theme or child theme:
 
 ```txt
 msbd-maintenance-mode/main.php
+msbd-maintenance-mode/style.css
 ```
 
 Template lookup priority:
@@ -96,7 +115,13 @@ Template lookup priority:
 2. Parent theme: `msbd-maintenance-mode/main.php`
 3. Plugin fallback: `tpl/main.php`
 
-The default plugin template sends a `503 Service Unavailable` response, no-cache headers, and a `noindex, nofollow` robots meta tag.
+Stylesheet lookup priority:
+
+1. Child theme: `msbd-maintenance-mode/style.css`
+2. Parent theme: `msbd-maintenance-mode/style.css`
+3. Plugin fallback: `assets/css/maintenance.css`
+
+The selected stylesheet is loaded through `wp_enqueue_style()`. The default plugin template sends a `503 Service Unavailable` response, no-cache headers, and a `noindex, nofollow` robots meta tag.
 
 ## Access Logic
 
@@ -126,10 +151,11 @@ The plugin does not replace templates for:
 - Settings pages use capability checks.
 - Site settings use the WordPress Settings API.
 - Network settings use `check_admin_referer()` and `manage_network_options` checks.
-- Logo settings are sanitized before storage.
+- Logo and maintenance-content settings are sanitized before storage.
+- The supporting message is restricted to `<strong>`, `<i>`, `<em>`, and `<br>` tags without attributes.
 - Logo URLs are restricted to HTTP and HTTPS protocols.
 - Admin and template output are escaped with WordPress escaping functions.
-- Theme template overrides are loaded only when the resolved template path is readable.
+- Theme template and stylesheet overrides are used only when their resolved files are readable.
 
 ## Internationalization
 
